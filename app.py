@@ -5,7 +5,8 @@ st.markdown("""
 <style>
 .stApp {background-color:#0E1117; color:white;}
 h1,h2,h3 {color:white !important;}
-p {color:white !important;}
+div[data-testid="stSuccess"] p {color:black !important; font-weight:bold;}
+div[data-testid="stInfo"] p {color:black !important;}
 </style>
 """, unsafe_allow_html=True)
 
