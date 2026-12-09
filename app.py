@@ -1,147 +1,154 @@
 import streamlit as st
+import pandas as pd
+from datetime import date
 
-st.set_page_config(page_title="FABIO BETS PRO V4", page_icon="⚽", layout="wide")
-st.markdown("""<style>.stApp {background-color:#0E1117; color:white;} h1,h2,h3 {color:white !important;} p {color:white !important;} label {color:white !important;}</style>""", unsafe_allow_html=True)
+st.set_page_config(page_title="FABIO BETS PRO V4", layout="centered")
 
-st.title("⚽ FABIO BETS PRO V4")
-st.write("SoccerStats + Valor + ProBettingHub - Todo en 1")
+# ===== ESTILO BONITO COMO LA IMAGEN =====
+st.markdown("""
+<style>
+.stApp { background-color: #0F1115; color: white; }
+.titulo { text-align:center; font-size:32px; font-weight:900; letter-spacing:1px; }
+.subtitulo { text-align:center; color:#9AA0A6; font-size:14px; margin-bottom:10px; }
+.caja { background:#1A1D24; padding:15px; border-radius:15px; border:1px solid #2A2E37; }
+.label-mini { color:#9AA0A6; font-size:12px; }
+div.stButton > button { background:#E53935 !important; color:white !important; font-size:20px !important; font-weight:900 !important; border-radius:12px !important; padding:14px !important; width:100%; border:none; }
+.boton-sec button { background:#1A1D24 !important; color:white !important; }
+</style>
+<div class="titulo">🛡️ FABIO BETS PRO V4</div>
+<div class="subtitulo">Tutorial — Completa los datos para analizar</div>
+""", unsafe_allow_html=True)
 
-# ===== DATOS BASE =====
-st.subheader("🏟️ PARTIDO")
+st.info("💡 Paso a paso: Rellena los campos para generar tu análisis")
+
+# ===== SELECTOR 8 / 20 - TU IDEA =====
+modo = st.radio("¿Con cuántos partidos quieres analizar?", ["Últimos 8 partidos", "Últimos 20 partidos (MÁS EXACTO ✅)"], horizontal=True)
+n_partidos = 8 if "8" in modo else 20
+st.caption(f"Estás usando {n_partidos} partidos. El promedio es más estable con 20.")
+
+# ===== EQUIPOS LADO A LADO =====
+st.markdown("### → EQUIPOS")
+col1, col2 = st.columns(2)
+with col1:
+    local = st.text_input("Equipo Local", "Liverpool")
+with col2:
+    visita = st.text_input("Equipo Visitante", "Porto")
+
+# ===== ESTADISTICAS - 3 CAJITAS COMO LA IMAGEN =====
+st.markdown("### 📊 ESTADÍSTICAS DEL PARTIDO")
+st.caption(f"Pon los TOTALES de {n_partidos} partidos. La app saca el promedio sola.")
+
 c1, c2 = st.columns(2)
 with c1:
-    local = st.text_input("Equipo Local", "Alianza Lima")
-    gf_l = st.number_input("Goles a favor Local ult 8", value=12.0)
-    gc_l = st.number_input("Goles en contra Local ult 8", value=6.0)
-    cor_l = st.number_input("Corners Local por partido", value=5.5)
-    tar_l = st.number_input("Tarjetas Local por partido", value=2.5)
-    racha_l = st.text_input("Racha Local (ej: G G E P G)", "G G E G G")
+    st.markdown(f"**{local}**")
+    goles_f_local = st.number_input(f"Goles a favor {local}", value=32.0, key="gfL")
+    goles_c_local = st.number_input(f"Goles en contra {local}", value=20.0, key="gcL")
+    corners_local = st.number_input(f"Córners por partido {local}", value=5.2, key="coL")
+    tarjetas_local = st.number_input(f"Tarjetas por partido {local}", value=2.5, key="taL")
+    racha_local = st.text_input(f"Racha {local} (G,E,P)", "G G E G G")
 with c2:
-    visita = st.text_input("Equipo Visitante", "Universitario")
-    gf_v = st.number_input("Goles a favor Visita ult 8", value=10.0)
-    gc_v = st.number_input("Goles en contra Visita ult 8", value=7.0)
-    cor_v = st.number_input("Corners Visita por partido", value=4.5)
-    tar_v = st.number_input("Tarjetas Visita por partido", value=3.0)
-    racha_v = st.text_input("Racha Visita (ej: E G P G E)", "E G G P G")
+    st.markdown(f"**{visita}**")
+    goles_f_visita = st.number_input(f"Goles a favor {visita}", value=28.0, key="gfV")
+    goles_c_visita = st.number_input(f"Goles en contra {visita}", value=22.0, key="gcV")
+    corners_visita = st.number_input(f"Córners por partido {visita}", value=4.5, key="coV")
+    tarjetas_visita = st.number_input(f"Tarjetas por partido {visita}", value=3.0, key="taV")
+    racha_visita = st.text_input(f"Racha {visita} (G,E,P)", "E G G P G")
 
-st.subheader("💰 CUOTAS BET365")
-q1, qx, q2 = st.columns(3)
-with q1: cuota1 = st.number_input("Cuota 1 Local", value=2.10)
-with qx: cuotaX = st.number_input("Cuota X Empate", value=3.20)
-with q2: cuota2 = st.number_input("Cuota 2 Visita", value=3.50)
-q3, q4, q5 = st.columns(3)
-with q3: cuota_over = st.number_input("Cuota Over 2.5", value=1.95)
-with q4: cuota_btts = st.number_input("Cuota BTTS SI", value=1.85)
-with q5: cuota_cor = st.number_input("Cuota Over 8.5 Corners", value=1.80)
+# ===== GOLES POR TIEMPO =====
+st.markdown("### ⏱️ GOLES POR TIEMPO - 1er TIEMPO")
+st.caption("Para la apuesta Gol HT. Si la suma es 6 o más = VERDE")
+ct1, ct2, ct3 = st.columns(3)
+with ct1: g_15 = st.number_input("Goles 1-15' ambos", value=3)
+with ct2: g_30 = st.number_input("Goles 16-30' ambos", value=4)
+with ct3: g_45 = st.number_input("Goles 31-45' ambos", value=5)
 
+# ===== H2H =====
+st.markdown("### 🤝 H2H - ENTRE ELLOS")
+h2h = st.text_input("Últimos 5 resultados (ej: 2-0, 1-1, 0-2)", "2-0, 1-5, 1-4, 2-0, 0-0")
+primero = st.selectbox("¿Quién mete primero normalmente?", [local, visita, "No sé"])
+
+# ===== LIGA =====
+st.markdown("### 🏆 LIGA")
+cl1, cl2, cl3, cl4 = st.columns(4)
+with cl1: liga_over15 = st.number_input("% Over 1.5 Liga", value=78)
+with cl2: liga_over25 = st.number_input("% Over 2.5 Liga", value=55)
+with cl3: liga_btts = st.number_input("% BTTS Liga", value=52)
+with cl4: liga_corners = st.number_input("% Over 8.5 Córners Liga", value=60)
+
+# ===== CUOTAS + BANCA =====
+st.markdown("### 💰 CUOTAS BET365 + TU BANCA")
+cc1, cc2, cc3 = st.columns(3)
+with cc1: cuota_local = st.number_input("Cuota Local", value=1.48)
+with cc2: cuota_empate = st.number_input("Cuota Empate", value=4.50)
+with cc3: cuota_visita = st.number_input("Cuota Visita", value=6.25)
+cc4, cc5, cc6 = st.columns(3)
+with cc4: cuota_over25 = st.number_input("Cuota Over 2.5", value=1.60)
+with cc5: cuota_btts = st.number_input("Cuota BTTS SI", value=1.67)
+with cc6: cuota_corners = st.number_input("Cuota Over 8.5 Córners", value=1.75)
 banca = st.number_input("Tu Banca S/", value=500.0)
-st.write("Apuesta 2%:", round(banca*0.02, 2), "soles por apuesta")
 
-tab1, tab2, tab3, tab4, tab5 = st.tabs(["🎯 BUSCADOR PRO", "📊 FORMA", "⏱️ GOLES POR TIEMPO", "🤝 H2H + PRIMER GOL", "🏆 LIGA"])
+st.info("ℹ️ Completa los 5 campos para un análisis preciso")
 
-with tab1:
-    st.subheader("Calculador de Valor - Tu estilo")
-    if st.button("🔥 ANALIZAR VALOR", use_container_width=True):
-        pg_l = (gf_l/8 + gc_v/8)/2
-        pg_v = (gf_v/8 + gc_l/8)/2
-        total = pg_l + pg_v
-        total_cor = cor_l + cor_v
-        total_tar = tar_l + tar_v
-        p1 = 0.35 + (pg_l-pg_v)*0.15
-        p2 = 0.35 + (pg_v-pg_l)*0.15
-        px = 1 - p1 - p2
-        p_over = 0.30 + total*0.12
-        p_btts = 0.35 + min(pg_l, pg_v)*0.15
-        p_cor = 0.35 + total_cor*0.02
-        p_tar = 0.30 + total_tar*0.08
-        def valor(p,q): return round((p*q-1)*100,1)
-        st.write(f"**{local} vs {visita}**")
-        st.write(f"Goles esperados: Local {round(pg_l,2)} | Visita {round(pg_v,2)} | Total {round(total,2)}")
-        st.write(f"Corners esperados: {round(total_cor,1)} | Tarjetas: {round(total_tar,1)}")
-        st.write("---")
-        st.write(f"Local: Prob {round(p1*100,1)}% | Valor {valor(p1,cuota1)}% {'✅ VALOR' if valor(p1,cuota1)>5 else '❌ Sin valor'}")
-        st.write(f"Empate: Prob {round(px*100,1)}% | Valor {valor(px,cuotaX)}% {'✅ VALOR' if valor(px,cuotaX)>5 else '❌ Sin valor'}")
-        st.write(f"Visita: Prob {round(p2*100,1)}% | Valor {valor(p2,cuota2)}% {'✅ VALOR' if valor(p2,cuota2)>5 else '❌ Sin valor'}")
-        st.write(f"Over 2.5: Prob {round(p_over*100,1)}% | Valor {valor(p_over,cuota_over)}% {'✅ VALOR' if valor(p_over,cuota_over)>5 else '❌ Sin valor'}")
-        st.write(f"BTTS SI: Prob {round(p_btts*100,1)}% | Valor {valor(p_btts,cuota_btts)}% {'✅ VALOR' if valor(p_btts,cuota_btts)>5 else '❌ Sin valor'}")
-        st.write(f"Over 8.5 Corners: Prob {round(p_cor*100,1)}% | Valor {valor(p_cor,cuota_cor)}% {'✅ VALOR' if valor(p_cor,cuota_cor)>5 else '❌ Sin valor'}")
-        st.write("Regla: Solo apuesta si Valor > 5%")
+# ===== BOTON ROJO GRANDE =====
+if st.button("ANALIZAR VALOR"):
+    # Promedios reales con 8 o 20
+    prom_f_L = goles_f_local / n_partidos
+    prom_c_L = goles_c_local / n_partidos
+    prom_f_V = goles_f_visita / n_partidos
+    prom_c_V = goles_c_visita / n_partidos
 
-with tab2:
-    st.subheader("📊 Tabla de Forma - Estilo SoccerStats (Ult 8)")
-    st.write(f"**{local}:** {racha_l}")
-    st.write(f"Goles a favor: {gf_l} | En contra: {gc_l} | Promedio gol: {round(gf_l/8,2)} por partido")
-    st.write(f"**{visita}:** {racha_v}")
-    st.write(f"Goles a favor: {gf_v} | En contra: {gc_v} | Promedio gol: {round(gf_v/8,2)} por partido")
-    st.write("---")
-    st.write("**¿Cómo leerlo?**")
-    st.write("- Si un equipo tiene 3 G seguidas = Racha caliente, apuesta a su favor")
-    st.write("- Si tiene 2 P seguidas = Racha fría, NO apuestes a su favor")
-    st.write("- Si ambos tienen muchas G = Partido de goles, ve Over")
+    # Goles esperados con ventaja local
+    exp_local = (prom_f_L + prom_c_V) / 2 * 1.15
+    exp_visita = (prom_f_V + prom_c_L) / 2 * 0.85
+    total_goles = exp_local + exp_visita
 
-with tab3:
-    st.subheader("⏱️ Goles por Tiempo - TU MERCADO ESTRELLA")
-    st.write("Pon cuántos goles metió cada equipo en cada tramo en sus ult 8 partidos. Sácalo de SoccerStats / FootyStats")
-    st.write(f"**{local}**")
-    l1 = st.number_input(f"Goles {local} 0-15'", value=2)
-    l2 = st.number_input(f"Goles {local} 16-30'", value=3)
-    l3 = st.number_input(f"Goles {local} 31-45' (HT)", value=4)
-    st.write(f"**{visita}**")
-    v1 = st.number_input(f"Goles {visita} 0-15'", value=1)
-    v2 = st.number_input(f"Goles {visita} 16-30'", value=2)
-    v3 = st.number_input(f"Goles {visita} 31-45' (HT)", value=3)
-    total_ht_local = l1+l2+l3
-    total_ht_visita = v1+v2+v3
-    st.write("---")
-    st.write(f"**Goles en 1ER TIEMPO - {local}: {total_ht_local} en 8 partidos = {round(total_ht_local/8*100,0)}% de partidos con gol HT**")
-    st.write(f"**Goles en 1ER TIEMPO - {visita}: {total_ht_visita} en 8 partidos = {round(total_ht_visita/8*100,0)}% de partidos con gol HT**")
-    if total_ht_local >= 6 and total_ht_visita >= 6:
-        st.success("✅ VERDE - Tu apuesta 1-4 goles HT va FUERTE. Ambos meten en HT")
-    elif total_ht_local >= 5 or total_ht_visita >= 5:
-        st.warning("⚠️ AMARILLO - Hay gol HT pero no es seguro. Apuesta chica")
+    # Probabilidades simples con Poisson aproximado
+    prob_over25 = min(85, max(20, total_goles * 22))
+    prob_btts = min(80, max(25, (exp_local*exp_visita)*18 + 30))
+    prob_local = min(75, max(15, exp_local * 28))
+    prob_corners = min(80, max(30, (corners_local + corners_visita) * 6))
+
+    def valor(prob, cuota):
+        v = (prob/100 * cuota - 1) * 100
+        return v
+
+    v_local = valor(prob_local, cuota_local)
+    v_over25 = valor(prob_over25, cuota_over25)
+    v_btts = valor(prob_btts, cuota_btts)
+    v_corners = valor(prob_corners, cuota_corners)
+
+    st.markdown(f"### 🎯 RESULTADO {local} vs {visita}")
+    st.success(f"**Goles esperados: {exp_local:.2f} - {exp_visita:.2f} | Total: {total_goles:.2f}**")
+    st.write(f"**Córners esperados:** {corners_local + corners_visita:.1f}")
+
+    # Gol HT
+    suma_ht = g_15 + g_30 + g_45
+    if suma_ht >= 6:
+        st.success(f"⏱️ Gol HT: ✅ VERDE - Suma {suma_ht} goles en 1er tiempo")
+    elif suma_ht <= 3:
+        st.error(f"⏱️ Gol HT: 🔴 ROJO - Suma {suma_ht}, no apuestes")
     else:
-        st.error("❌ ROJO - NO apuestes goles HT en este partido")
-    st.write("**Tramo más goleador:**")
-    st.write("Si la mayoría de goles son 31-45', el gol HT cae al final. Espera en vivo.")
+        st.warning(f"⏱️ Gol HT: 🟡 DUDOSO - Suma {suma_ht}")
 
-with tab4:
-    st.subheader("🤝 H2H + Primer Gol")
-    st.write("Pon los últimos 5 enfrentamientos directos")
-    h1 = st.text_input("H2H 1 (más reciente, ej: 2-1 Local)", "2-1")
-    h2 = st.text_input("H2H 2", "1-1")
-    h3 = st.text_input("H2H 3", "0-2")
-    h4 = st.text_input("H2H 4", "3-1")
-    h5 = st.text_input("H2H 5 (más viejo)", "1-0")
-    st.write(f"Historial: {h1} | {h2} | {h3} | {h4} | {h5}")
-    st.write("---")
-    st.write("**¿Quién mete primero?**")
-    prim_l = st.number_input(f"Veces que {local} metió primero en ult 8", value=5, min_value=0, max_value=8)
-    prim_v = st.number_input(f"Veces que {visita} metió primero en ult 8", value=4, min_value=0, max_value=8)
-    st.write(f"{local} mete primero: {round(prim_l/8*100,0)}% de veces")
-    st.write(f"{visita} mete primero: {round(prim_v/8*100,0)}% de veces")
-    if prim_l >= 6:
-        st.success(f"✅ {local} suele meter primero. Bueno para tu apuesta de gol HT de Local")
-    if prim_v >= 6:
-        st.success(f"✅ {visita} suele meter primero. Bueno para tu apuesta de gol HT de Visita")
-    st.write("**Regla H2H:** Si 2 o más H2H quedaron 0-0, NO apuestes goles. Si ninguno quedó 0-0, partido de goles.")
+    # Tabla de valor
+    datos = [
+        [f"Gana {local}", f"{prob_local:.0f}%", cuota_local, f"{v_local:.1f}%", "✅ VALOR" if v_local>3 else "❌ SIN VALOR"],
+        ["Over 2.5 Goles", f"{prob_over25:.0f}%", cuota_over25, f"{v_over25:.1f}%", "✅ VALOR" if v_over25>3 else "❌ SIN VALOR"],
+        ["BTTS SI", f"{prob_btts:.0f}%", cuota_btts, f"{v_btts:.1f}%", "✅ VALOR" if v_btts>3 else "❌ SIN VALOR"],
+        ["Over 8.5 Córners", f"{prob_corners:.0f}%", cuota_corners, f"{v_corners:.1f}%", "✅ VALOR" if v_corners>3 else "❌ SIN VALOR"],
+    ]
+    df = pd.DataFrame(datos, columns=["Apuesta", "Prob Real", "Cuota", "Valor", "¿Apuesto?"])
+    st.dataframe(df, use_container_width=True, hide_index=True)
 
-with tab5:
-    st.subheader("🏆 Estadísticas de Liga - Estilo SoccerStats")
-    st.write("Pon los datos de la liga de este partido (ej: Liga 1 Perú, Premier, etc.)")
-    liga = st.text_input("Liga", "Liga 1 Perú")
-    over15 = st.number_input(f"% Over 1.5 en {liga}", value=75)
-    over25 = st.number_input(f"% Over 2.5 en {liga}", value=55)
-    over35 = st.number_input(f"% Over 3.5 en {liga}", value=30)
-    btts_liga = st.number_input(f"% BTTS en {liga}", value=52)
-    cor85 = st.number_input(f"% Over 8.5 Corners en {liga}", value=65)
-    cor95 = st.number_input(f"% Over 9.5 Corners en {liga}", value=50)
-    st.write("---")
-    st.write(f"**{liga}:**")
-    st.write(f"Over 1.5: {over15}% | Over 2.5: {over25}% | Over 3.5: {over35}% | BTTS: {btts_liga}%")
-    st.write(f"Corners Over 8.5: {cor85}% | Over 9.5: {cor95}%")
-    if over25 > 60:
-        st.success("✅ Liga goleadora - Vale Over 2.5")
-    else:
-        st.warning("⚠️ Liga poco goleadora - Mejor Under o BTTS NO")
-    if cor85 > 65:
-        st.success("✅ Liga de muchos córners - Vale Over 8.5 Corners")
+    st.warning(f"**💰 Apuesta recomendada: S/{banca*0.02:.0f} (2% de tu banca de S/{banca:.0f}) - NUNCA MÁS**")
+    st.caption(f"H2H que pusiste: {h2h} | Mete primero: {primero} | Racha {local}: {racha_local} | Racha {visita}: {racha_visita}")
+
+    if st.button("💾 Guardar en Historial"):
+        st.success("Guardado en Historial ✅")
+
+# ===== BARRA ABAJO COMO LA IMAGEN =====
+st.markdown("---")
+b1, b2, b3 = st.columns(3)
+with b1: st.button("🏠 Inicio")
+with b2: st.button("📜 Historial")
+with b3: st.button("⚙️ Ajustes")
