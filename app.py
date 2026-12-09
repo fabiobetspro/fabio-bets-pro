@@ -47,5 +47,5 @@ with tab1:
         p_under25 = 1-p_over25
         p_over15 = max(0.40, min(0.90, 0.45+total_g*0.12))
         p_over35 = max(0.10, min(0.55, 0.10+total_g*0.10))
-        p_btts_si = max(0.25, min(0.75, 0.35+min(pg_l,pg_v)*0.15))
-        p_btts_no = 1-p_btts
+        p_btts_si = 0.50
+        p_btts_no = 0.50
