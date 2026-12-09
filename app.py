@@ -5,10 +5,10 @@ COLOR = "#007BFF"
 
 st.set_page_config(page_title=NOMBRE_APP, layout="wide")
 
-st.markdown(f"""
+st.markdown("""
 <style>
     .stButton>button {width:100%; height:3rem; background:{COLOR}; color:white; border:none; border-radius:12px; font-weight:bold; font-size:18px;}
-    h1 {color:{COLOR} !important;}
+    h1 {color:#007BFF !important;}
 </style>
 """, unsafe_allow_html=True)
 
